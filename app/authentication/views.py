@@ -3,7 +3,7 @@ import base64
 import pyotp
 import qrcode
 
-from flask import flash, jsonify, redirect, render_template, request, url_for
+from flask import flash, jsonify, redirect, render_template, request, session, url_for
 from flask_login import (
     LoginManager,
     current_user,
@@ -23,7 +23,7 @@ from ..decorators import admin_required
 
 @auth.before_app_request
 def before_request():
-    excluded_endpoints = ["auth.userLogin", "auth.userSignUp", "static"]
+    excluded_endpoints = ["auth.userLogin", "auth.userSignUp", "static", "auth.mfaVerify"]
     if not current_user.is_authenticated and request.endpoint not in excluded_endpoints:
         return redirect(url_for("auth.userLogin"))
 
@@ -71,6 +71,14 @@ def userSignUp():
     return render_template('admin/signup.html', form=reg_form, title="User signup")
 
 
+def redirect_by_role(user):
+    if user.role.name == "Lecturer":
+        return redirect(url_for("lecturer.home"))
+    elif user.role.name == "User":
+        return redirect(url_for("main.studentdashboard"))
+    elif user.role.name == "ADMIN":
+        return redirect(url_for("admin.adminDashboard"))
+    return "invalid role"
 
 # Landing page User login
 @auth.route("/login", methods=["GET", "POST"])
@@ -82,20 +90,13 @@ def userLogin():
         password = log_form.password.data
         user = User.query.filter_by(email=email).first()
         if user is not None and check_password_hash(user.password, password):
+            if user.mfa_enabled:
+                session["mfa_user_id"] = user.id
+                return redirect(url_for("auth.mfaVerify"))
             login_user(user)
-            if current_user.is_authenticated and current_user.role.name == "Lecturer":
-                return redirect(url_for("lecturer.home"))
-            elif current_user.is_authenticated and current_user.role.name == "User":
-                return redirect(url_for("main.studentdashboard"))
-               
-            elif current_user.is_authenticated and current_user.role.name == "ADMIN":
-                return redirect(url_for("admin.adminDashboard"))
-
-            else:
-                return "invalid role"
+            return redirect_by_role(user)
         else:
-              flash("Error ocurred")
-              print(check_password_hash(user.password, password))
+            flash("Error ocurred")
     return render_template('login/login.html', form=log_form, title = 'System Login')
 
 
@@ -129,3 +130,21 @@ def mfaSetup():
     img.save(buffer, format="PNG")
     qr_image = base64.b64encode(buffer.getvalue()).decode()
     return render_template("login/mfa_setup.html", form=form, qr_image=qr_image, enabled=current_user.mfa_enabled, title="Set up MFA")
+
+
+@auth.route("/mfa/verify", methods=["GET", "POST"])
+def mfaVerify():
+    user_id = session.get("mfa_user_id")
+    if user_id is None:
+        return redirect(url_for("auth.userLogin"))
+    user = db.session.get(User, user_id)
+    form = MfaCodeForm()
+    if form.validate_on_submit():
+        totp = pyotp.TOTP(user.mfa_secret)
+        if totp.verify(form.code.data, valid_window=1):
+            session.pop("mfa_user_id")
+            login_user(user)
+            return redirect_by_role(user)
+        else:
+            flash("Wrong code, please try again")
+    return render_template("login/mfa_verify.html", form=form, title="Enter MFA code")   

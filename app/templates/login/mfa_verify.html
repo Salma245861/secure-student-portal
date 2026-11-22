@@ -1,0 +1,13 @@
+{% extends "layout.html" %}
+{% block body %}
+{% include "_messages.html" %}
+<div class="h-screen flex flex-col justify-center items-center space-y-4">
+  <h1 class="font-bold text-xl text-sky-800">Enter your MFA code</h1>
+  <p>Open Google Authenticator and type the 6-digit code for SOY University:</p>
+  <form method="POST" class="space-y-3">
+    {{ form.hidden_tag() }}
+    {{ form.code(class="rounded-md bg-slate-50") }}
+    {{ form.submit(class="bg-sky-600 text-white px-2 py-1 rounded-md") }}
+  </form>
+</div>
+{% endblock body %}
