@@ -1,3 +1,8 @@
+import io
+import base64
+import pyotp
+import qrcode
+
 from flask import flash, jsonify, redirect, render_template, request, url_for
 from flask_login import (
     LoginManager,
@@ -12,7 +17,7 @@ from app import db
 
 from ..models import User
 from . import auth
-from .forms import LoginForm, RegisterForm
+from .forms import LoginForm, RegisterForm, MfaCodeForm
 from ..decorators import admin_required
 
 
@@ -100,3 +105,27 @@ def userLogin():
 def logout():
     logout_user()
     return redirect(url_for("auth.userLogin"))
+
+
+@auth.route("/mfa/setup", methods=["GET", "POST"])
+@login_required
+def mfaSetup():
+    form = MfaCodeForm()
+    if not current_user.mfa_secret:
+        current_user.mfa_secret = pyotp.random_base32()
+        db.session.commit()
+    totp = pyotp.TOTP(current_user.mfa_secret)
+    if form.validate_on_submit():
+        if totp.verify(form.code.data):
+            current_user.mfa_enabled = True
+            db.session.commit()
+            flash("MFA is now enabled on your account", "success")
+            return redirect(url_for("auth.mfaSetup"))
+        else:
+            flash("Wrong code, please try again", "danger")
+    uri = totp.provisioning_uri(name=current_user.email, issuer_name="SOY University")
+    img = qrcode.make(uri)
+    buffer = io.BytesIO()
+    img.save(buffer, format="PNG")
+    qr_image = base64.b64encode(buffer.getvalue()).decode()
+    return render_template("login/mfa_setup.html", form=form, qr_image=qr_image, enabled=current_user.mfa_enabled, title="Set up MFA")
