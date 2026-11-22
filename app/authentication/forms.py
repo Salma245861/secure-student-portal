@@ -89,3 +89,11 @@ class LoginForm(FlaskForm):
 
 
 
+
+
+class MfaCodeForm(FlaskForm):
+    code = StringField(
+        validators=[InputRequired(), Length(max=6, min=6)],
+        render_kw={"placeholder": "6-digit code"},
+    )
+    submit = SubmitField("Verify")
