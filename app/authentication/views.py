@@ -116,7 +116,7 @@ def mfaSetup():
         db.session.commit()
     totp = pyotp.TOTP(current_user.mfa_secret)
     if form.validate_on_submit():
-        if totp.verify(form.code.data):
+        if totp.verify(form.code.data, valid_window=1):
             current_user.mfa_enabled = True
             db.session.commit()
             flash("MFA is now enabled on your account", "success")

@@ -1,0 +1,19 @@
+{% extends "layout.html" %}
+{% block body %}
+{% include "_messages.html" %}
+<div class="h-screen flex flex-col justify-center items-center space-y-4">
+  <h1 class="font-bold text-xl text-sky-800">Two-Factor Authentication (MFA)</h1>
+  {% if enabled %}
+    <p class="text-green-600 font-bold">MFA is ON for your account.</p>
+  {% else %}
+    <p>1. Open Google Authenticator and scan this QR code:</p>
+    <img src="data:image/png;base64,{{ qr_image }}" alt="MFA QR code" class="w-56">
+    <p>2. Type the 6-digit code shown in the app:</p>
+    <form method="POST" class="space-y-3">
+      {{ form.hidden_tag() }}
+      {{ form.code(class="rounded-md bg-slate-50") }}
+      {{ form.submit(class="bg-sky-600 text-white px-2 py-1 rounded-md") }}
+    </form>
+  {% endif %}
+</div>
+{% endblock body %}
