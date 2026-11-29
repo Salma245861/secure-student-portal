@@ -19,6 +19,11 @@
       <div
         id="signOutMenu"
         class="hidden flex flex-col rounded-md absolute right-28 p-1 overflow-hidden">
+             <a href="{{ url_for('auth.mfaSetup') }}"
+       class="flex items-center space-x-1 justify-center shadow-lg p-1 px-3 mb-1 border border-black hover:border-none bg-zinc-50 hover:bg-sky-600 hover:text-white rounded-md">
+       <i class="fa-solid fa-shield-halved"></i>
+       <div>Set up MFA</div>
+     </a>
         <form
           action="/logout"
           class="flex items-center space-x-1 justify-center shadow-lg p-1 px-3 border border-black hover:border-none bg-zinc-50 hover:bg-rose-600 hover:text-white rounded-md"
