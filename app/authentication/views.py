@@ -26,6 +26,9 @@ def before_request():
     excluded_endpoints = ["auth.userLogin", "auth.userSignUp", "static", "auth.mfaVerify"]
     if not current_user.is_authenticated and request.endpoint not in excluded_endpoints:
         return redirect(url_for("auth.userLogin"))
+    if current_user.is_authenticated and current_user.role.name in ["ADMIN", "Lecturer"] and not current_user.mfa_enabled:
+        if request.endpoint not in ["auth.mfaSetup", "auth.logout", "static"]:
+            return redirect(url_for("auth.mfaSetup"))
 
 
 @auth.route("/base", methods=["POST", "GET"])

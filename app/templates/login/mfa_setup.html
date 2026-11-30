@@ -15,5 +15,12 @@
       {{ form.submit(class="bg-sky-600 text-white px-2 py-1 rounded-md") }}
     </form>
   {% endif %}
+  {% if current_user.role.name == "ADMIN" %}
+    <a href="{{ url_for('admin.adminDashboard') }}" class="bg-sky-600 text-white px-3 py-1 rounded-md">Back to my dashboard</a>
+  {% elif current_user.role.name == "Lecturer" %}
+    <a href="{{ url_for('lecturer.home') }}" class="bg-sky-600 text-white px-3 py-1 rounded-md">Back to my dashboard</a>
+  {% else %}
+    <a href="{{ url_for('main.studentdashboard') }}" class="bg-sky-600 text-white px-3 py-1 rounded-md">Back to my dashboard</a>
+  {% endif %}
 </div>
 {% endblock body %}
