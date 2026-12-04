@@ -1,0 +1,24 @@
+{% extends "layout.html" %}
+{% block body %}
+<div class="flex flex-col items-center p-6 space-y-4">
+  <h1 class="font-bold text-xl text-sky-800">Anonymised Student Data (k = 5)</h1>
+  <p>Names and national IDs removed, age and city generalised. Every group has at least 5 students.</p>
+  <table class="border border-slate-300">
+    <tr class="bg-sky-600 text-white">
+      <th class="px-3 py-1">Age range</th>
+      <th class="px-3 py-1">Gender</th>
+      <th class="px-3 py-1">Region</th>
+      <th class="px-3 py-1">Grade</th>
+    </tr>
+    {% for row in rows %}
+    <tr class="border-t border-slate-300">
+      <td class="px-3 py-1">{{ row.age_range }}</td>
+      <td class="px-3 py-1">{{ row.gender }}</td>
+      <td class="px-3 py-1">{{ row.region }}</td>
+      <td class="px-3 py-1">{{ row.grade }}</td>
+    </tr>
+    {% endfor %}
+  </table>
+  <a href="{{ url_for('admin.adminDashboard') }}" class="bg-sky-600 text-white px-3 py-1 rounded-md">Back to my dashboard</a>
+</div>
+{% endblock body %}

@@ -6,7 +6,7 @@ from flask_login import (
     login_user,
     logout_user,
 )
-from sqlalchemy import and_
+from sqlalchemy import and_, text
 
 from .. import db
 from ..decorators import admin_required, permission_required
@@ -637,3 +637,11 @@ def student_modules():
         print(Years)
         return render_template("user/StudentSemesters.html", Years=Years)
     return ("unauthorized user", current_user.role.name)
+
+
+@main.route("/anonymised")
+@login_required
+@admin_required
+def anonymised():
+    rows = db.session.execute(text("SELECT age_range, gender, region, grade FROM anonymised_students")).all()
+    return render_template("user/anonymised.html", rows=rows, title="Anonymised data")
