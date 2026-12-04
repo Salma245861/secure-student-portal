@@ -504,6 +504,7 @@ def consosheet(acyear, yos, type):
 
 # Admin Dashboard
 @admin.route("/admin/dashboard")
+@admin_required
 def adminDashboard():
     AcademicYears = (
         db.session.query(

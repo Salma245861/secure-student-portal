@@ -1,4 +1,4 @@
-from flask import flash, jsonify, redirect, render_template, request, url_for
+from flask import abort, flash, jsonify, redirect, render_template, request, url_for
 from flask_login import (
     LoginManager,
     current_user,
@@ -464,35 +464,7 @@ def calculate_overall_marks(cat_marks, assignment_marks, practical_marks, exam_m
     return overall_marks
 
 
-@main.route("/test", methods=["GET"])
-def test():
-    query = (
-        db.session.query(
-            User.fname.label("fname"),
-            User.lname.label("lname"),
-            User.Reg_no.label("reg"),
-            Modules.year.label("year"),
-            Modules.semester.label("sem"),
-            Units.name.label("unit_name"),
-            Units.code.label("unit_code"),
-            Marks.overall_marks.label("overall"),
-            EnrollmentUnits.id.label("unitenrollment_id"),
-            StudentEnrollment.academic_year.label("academicYear"),
-        )
-        .join(StudentEnrollment, EnrollmentUnits.enrollment_id == StudentEnrollment.id)
-        .join(User, StudentEnrollment.student_id == User.id)
-        .join(Units, EnrollmentUnits.unit_id == Units.id)
-        .join(Marks, EnrollmentUnits.id == Marks.unitenrollment_id)
-    )
-    enrolledStudents = query.filter(
-        StudentEnrollment.module_id == 2,
-        StudentEnrollment.academic_year == 20222023,
-        User.Reg_no == 1255,
-    ).group_by(Units.name)
-    students = enrolledStudents.all()
 
-    print(f"query returns {students} while list inyear")
-    return "OLLA"
 
 
 @main.route(
@@ -500,6 +472,8 @@ def test():
     methods=["GET", "POST"],
 )
 def getmarks(student_id, academic_year, module_id):
+    if current_user.role.name == "User" and current_user.id != student_id:
+        abort(403)
     results = (
         db.session.query(
             User.fname.label("fname"),
@@ -541,6 +515,8 @@ def getmarks(student_id, academic_year, module_id):
 
 @main.route("/results/<int:student_id>/<string:academic_year>", methods=["GET"])
 def get_student_results(student_id, academic_year):
+    if current_user.role.name == "User" and current_user.id != student_id:
+        abort(403)
     results = (
         db.session.query(
             User.fname.label("fname"),
