@@ -1,0 +1,27 @@
+{% extends "layout.html" %}
+{% block body %}
+{% include "_messages.html" %}
+<div class="h-screen flex flex-col justify-center items-center space-y-4">
+  <h1 class="font-bold text-xl text-sky-800">My National ID</h1>
+  {% if national_id %}
+    <p>Your saved national ID: <span class="font-bold">{{ national_id }}</span></p>
+  {% else %}
+    <p>You have not saved a national ID yet.</p>
+  {% endif %}
+  <form method="POST" class="space-y-3">
+    {{ form.hidden_tag() }}
+    {{ form.national_id(class="rounded-md bg-slate-50") }}
+    {{ form.submit(class="bg-sky-600 text-white px-2 py-1 rounded-md") }}
+  </form>
+  {% for error in form.national_id.errors %}
+    <p class="text-red-600">{{ error }}</p>
+  {% endfor %}
+  {% if current_user.role.name == "ADMIN" %}
+    <a href="{{ url_for('admin.adminDashboard') }}" class="bg-sky-600 text-white px-3 py-1 rounded-md">Back to my dashboard</a>
+  {% elif current_user.role.name == "Lecturer" %}
+    <a href="{{ url_for('lecturer.home') }}" class="bg-sky-600 text-white px-3 py-1 rounded-md">Back to my dashboard</a>
+  {% else %}
+    <a href="{{ url_for('main.studentdashboard') }}" class="bg-sky-600 text-white px-3 py-1 rounded-md">Back to my dashboard</a>
+  {% endif %}
+</div>
+{% endblock body %}

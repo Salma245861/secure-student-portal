@@ -25,6 +25,11 @@
        <i class="fa-solid fa-shield-halved"></i>
        <div>Set up MFA</div>
      </a>
+     <a href="{{ url_for('auth.nationalId') }}"
+       class="flex items-center space-x-1 justify-center shadow-lg p-1 px-3 mb-1 border border-black hover:border-none bg-zinc-50 hover:bg-sky-600 hover:text-white rounded-md">
+       <i class="fa-solid fa-id-card"></i>
+       <div>My National ID</div>
+      </a>
         <form
           action="/logout"
           class="flex items-center space-x-1 justify-center shadow-lg p-1 px-3 border border-black hover:border-none bg-zinc-50 hover:bg-rose-600 hover:text-white rounded-md"

@@ -17,7 +17,8 @@ from app import db
 
 from ..models import User
 from . import auth
-from .forms import LoginForm, RegisterForm, MfaCodeForm
+from .forms import LoginForm, RegisterForm, MfaCodeForm, NationalIdForm
+from ..crypto import encrypt_text, decrypt_text
 from ..decorators import admin_required
 
 
@@ -151,3 +152,17 @@ def mfaVerify():
         else:
             flash("Wrong code, please try again")
     return render_template("login/mfa_verify.html", form=form, title="Enter MFA code")   
+
+@auth.route("/national-id", methods=["GET", "POST"])
+@login_required
+def nationalId():
+    form = NationalIdForm()
+    if form.validate_on_submit():
+        current_user.national_id_enc = encrypt_text(form.national_id.data)
+        db.session.commit()
+        flash("National ID saved (encrypted)", "success")
+        return redirect(url_for("auth.nationalId"))
+    national_id = None
+    if current_user.national_id_enc:
+        national_id = decrypt_text(current_user.national_id_enc)
+    return render_template("login/national_id.html", form=form, national_id=national_id, title="National ID")

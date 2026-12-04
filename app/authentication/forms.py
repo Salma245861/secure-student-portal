@@ -13,6 +13,7 @@ from wtforms.validators import (
     Email,
     InputRequired,
     Length,
+    Regexp,
     NumberRange,
     ValidationError,
 )
@@ -97,3 +98,10 @@ class MfaCodeForm(FlaskForm):
         render_kw={"placeholder": "6-digit code"},
     )
     submit = SubmitField("Verify")
+
+class NationalIdForm(FlaskForm):
+    national_id = StringField(
+        validators=[InputRequired(), Regexp(r"^[0-9]{14}$", message="National ID must be 14 digits")],
+        render_kw={"placeholder": "14-digit national ID"},
+    )
+    submit = SubmitField("Save")
