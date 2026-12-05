@@ -4,6 +4,7 @@ import sqlite3
 from collections import Counter
 
 K = 5
+L = 3
 NUM_STUDENTS = 100
 
 FIRST_NAMES = ["Ahmed", "Mohamed", "Omar", "Youssef", "Ali", "Salma", "Nour", "Mariam", "Farida", "Hana"]
@@ -65,6 +66,14 @@ def apply_k_anonymity(rows):
     return kept, len(rows) - len(kept)
 
 
+def apply_l_diversity(rows):
+    grades = {}
+    for r in rows:
+        grades.setdefault(group_of(r), set()).add(r["grade"])
+    kept = [r for r in rows if len(grades[group_of(r)]) >= L]
+    return kept, len(rows) - len(kept)
+
+
 def save_csv(path, rows):
     with open(path, "w", newline="") as f:
         writer = csv.DictWriter(f, fieldnames=rows[0].keys())
@@ -91,12 +100,20 @@ print("Raw example:", students[0])
 
 rows = generalise(students)
 kept, removed = apply_k_anonymity(rows)
-save_csv("anonymize/anonymised_students.csv", kept)
-print("Anonymised example:", kept[0])
-
 smallest = min(Counter(group_of(r) for r in kept).values())
 print(f"Kept {len(kept)} rows, removed {removed} rows in groups smaller than {K}")
 print(f"Smallest group size = {smallest}, so the data is {K}-anonymous: {smallest >= K}")
+
+kept, removed_l = apply_l_diversity(kept)
+grades = {}
+for r in kept:
+    grades.setdefault(group_of(r), set()).add(r["grade"])
+fewest = min(len(g) for g in grades.values())
+print(f"Kept {len(kept)} rows, removed {removed_l} more rows in groups with fewer than {L} different grades")
+print(f"Fewest different grades in a group = {fewest}, so the data is {L}-diverse: {fewest >= L}")
+
+save_csv("anonymize/anonymised_students.csv", kept)
+print("Anonymised example:", kept[0])
 
 load_into_app(kept)
 print("Loaded into the app's database (table anonymised_students)")

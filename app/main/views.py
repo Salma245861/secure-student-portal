@@ -643,5 +643,5 @@ def student_modules():
 @login_required
 @admin_required
 def anonymised():
-    rows = db.session.execute(text("SELECT age_range, gender, region, grade FROM anonymised_students")).all()
+    rows = db.session.execute(text("SELECT age_range, gender, region, grade FROM anonymised_students ORDER BY age_range, gender, region, grade")).all()
     return render_template("user/anonymised.html", rows=rows, title="Anonymised data")
