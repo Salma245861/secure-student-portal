@@ -799,3 +799,23 @@ def addunit():
     return render_template(
         "admin/addunit.html", form=form, title="Create Unit"
     )
+
+
+@admin.route("/admin/locked")
+@admin_required
+def lockedAccounts():
+    users = User.query.filter(User.mfa_failed >= 5).all()
+    form = UnlockForm()
+    return render_template("admin/locked.html", users=users, form=form, title="Locked accounts")
+
+
+@admin.route("/admin/unlock/<int:user_id>", methods=["POST"])
+@admin_required
+def unlockAccount(user_id):
+    form = UnlockForm()
+    if form.validate_on_submit():
+        user = db.session.get(User, user_id)
+        user.mfa_failed = 0
+        db.session.commit()
+        flash(f"{user.email} has been unlocked")
+    return redirect(url_for("admin.lockedAccounts"))

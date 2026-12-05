@@ -142,16 +142,27 @@ def mfaVerify():
     if user_id is None:
         return redirect(url_for("auth.userLogin"))
     user = db.session.get(User, user_id)
+    if user.mfa_failed >= 5:
+        session.pop("mfa_user_id")
+        flash("Account locked after 5 wrong codes. Please contact the admin.")
+        return redirect(url_for("auth.userLogin"))
     form = MfaCodeForm()
     if form.validate_on_submit():
         totp = pyotp.TOTP(user.mfa_secret)
         if totp.verify(form.code.data, valid_window=1):
+            user.mfa_failed = 0
+            db.session.commit()
             session.pop("mfa_user_id")
             login_user(user)
             return redirect_by_role(user)
         else:
-            flash("Wrong code, please try again")
-    return render_template("login/mfa_verify.html", form=form, title="Enter MFA code")   
+            user.mfa_failed = user.mfa_failed + 1
+            db.session.commit()
+            if user.mfa_failed < 5:
+                flash(f"Wrong code, {5 - user.mfa_failed} tries left")
+            return redirect(url_for("auth.mfaVerify"))
+    return render_template("login/mfa_verify.html", form=form, title="Enter MFA code")
+
 
 @auth.route("/national-id", methods=["GET", "POST"])
 @login_required

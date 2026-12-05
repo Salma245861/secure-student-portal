@@ -43,3 +43,6 @@ class AddUnit(FlaskForm):
     module_id = IntegerField("Module ID", validators=[DataRequired()])
     submit = SubmitField("Add Unit")
 
+
+class UnlockForm(FlaskForm):
+    submit = SubmitField("Unlock")

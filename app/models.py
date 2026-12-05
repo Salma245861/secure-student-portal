@@ -25,6 +25,7 @@ class User(db.Model, UserMixin):
     status = db.Column(db.Integer, default=0, nullable=False)
     mfa_secret = db.Column(db.String(32), nullable=True)
     mfa_enabled = db.Column(db.Boolean, default=False, nullable=False)
+    mfa_failed = db.Column(db.Integer, default=0, nullable=False)
     national_id_enc = db.Column(db.String(255), nullable=True)
     current_module = db.Column(db.Integer, db.ForeignKey("modules.id"), nullable=True)
     student_enrollments = db.relationship(
